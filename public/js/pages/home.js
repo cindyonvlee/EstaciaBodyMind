@@ -1,10 +1,10 @@
-import { init, sanitize, editButton, imgTag, reveal, postCard, setMeta, openEditor, serviceCard } from '../site.js';
-import { getPosts, esc, looksLoggedIn } from '../api.js';
+import { init, sanitize, editButton, imgTag, reveal, postCard, setMeta, openEditor, serviceCard, reviewCard } from '../site.js';
+import { getPosts, esc, looksLoggedIn, getReviews } from '../api.js';
 import { LOTUS_MARK } from '../icons.js';
 
 const s = await init('home');
 const h = s.home;
-const [posts, intro] = await Promise.all([getPosts({ limit: 3 }), sanitize(h.introText)]);
+const [posts, intro, reviews] = await Promise.all([getPosts({ limit: 3 }), sanitize(h.introText), getReviews({ limit: 3 })]);
 const seo = s.seo.pages.home;
 // Slogan: eerst die van de homepagina, anders (oude plek) die uit Instellingen
 const tagline = h.tagline !== undefined ? h.tagline : s.site.tagline;
@@ -68,6 +68,18 @@ ${h.quote ? `
     ${LOTUS_MARK}
     <blockquote>${esc(h.quote)}</blockquote>
     ${h.quoteSub ? `<p class="script">${esc(h.quoteSub)}</p>` : ''}
+  </div>
+</section>` : ''}
+
+${reviews.length ? `
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Reviews</p>
+      <h2>${esc(s.reviews.homeTitle || s.reviews.title)}</h2>
+    </div>
+    <div class="reviews">${reviews.map(reviewCard).join('')}</div>
+    <p class="center" style="margin-top:20px"><a class="btn btn-ghost" href="/reviews">Alle ervaringen</a></p>
   </div>
 </section>` : ''}
 

@@ -22,7 +22,7 @@ export default async (request) => {
     return new Response(`User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 
-  const pages = ['/', '/over-mij', '/aanbod', '/nieuws', '/contact', '/privacy'];
+  const pages = ['/', '/over-mij', '/aanbod', '/nieuws', '/reviews', '/contact', '/privacy'];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n')}

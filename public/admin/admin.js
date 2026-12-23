@@ -4,6 +4,7 @@
 import {
   db, getSettings, saveSetting, clearSettingsCache, getPosts, getPostById, savePost, deletePost,
   uploadImage, getMessages, updateMessage, deleteMessage, slugify, esc, formatDate,
+  getAllReviews, updateReview, deleteReview,
 } from '/js/api.js';
 import { isConfigured } from '/js/config.js';
 import { THEMES, COLOR_LABELS } from '/js/themes.js';
@@ -164,6 +165,7 @@ const NAV = [
   ['#/paginas', '📄', 'Pagina’s'],
   ['#/stijl', '🎨', 'Kleuren & stijl'],
   ['#/berichten', '💌', 'Berichten'],
+  ['#/reviews', '⭐', 'Reviews'],
   ['#/instellingen', '⚙️', 'Instellingen'],
   ['#/hulp', '❓', 'Hulp'],
 ];
@@ -183,7 +185,7 @@ async function embedShell(contentFn) {
 async function shell(contentFn) {
   if (EMBED) return embedShell(contentFn);
   const hash = location.hash || '#/';
-  const unread = await unreadCount();
+  const [unread, pending] = await Promise.all([unreadCount(), pendingReviews()]);
   app.innerHTML = `
   <div class="topbar"><span class="t">ESTACIA</span><a href="/">Naar website</a><button id="mnu" aria-expanded="false">Menu</button></div>
   <div class="shell">
@@ -191,7 +193,7 @@ async function shell(contentFn) {
       <a class="logo" href="#/">ESTACIA<small>Beheer</small></a>
       ${NAV.map(([href, ic, label]) => {
         const on = href === '#/' ? hash === '#/' || hash === '' : hash.startsWith(href) || (href === '#/paginas' && (hash.startsWith('#/pagina/') || hash.startsWith('#/aanbod/')));
-        return `<a class="nav ${on ? 'on' : ''}" href="${href}"><span>${ic}</span>${label}${href === '#/berichten' && unread ? `<span class="badge">${unread}</span>` : ''}</a>`;
+        return `<a class="nav ${on ? 'on' : ''}" href="${href}"><span>${ic}</span>${label}${href === '#/berichten' && unread ? `<span class="badge">${unread}</span>` : ''}${href === '#/reviews' && pending ? `<span class="badge">${pending}</span>` : ''}</a>`;
       }).join('')}
       <div class="grow"></div>
       <a class="nav site-link" href="/">← Naar mijn website</a>
@@ -207,6 +209,12 @@ async function shell(contentFn) {
   await contentFn($('#view'));
   lastHash = location.hash;
   scrollTo(0, 0);
+}
+
+async function pendingReviews() {
+  if (DEMO) return 0;
+  const { count, error } = await client.from('reviews').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+  return error ? 0 : count || 0; // tabel nog niet aangemaakt → gewoon 0
 }
 
 async function unreadCount() {
@@ -225,6 +233,7 @@ function route() {
   if (p[0] === 'aanbod' && p[1]) return shell((v) => viewServiceEditor(v, decodeURIComponent(p[1])));
   if (p[0] === 'stijl') return shell(viewTheme);
   if (p[0] === 'berichten') return shell(viewMessages);
+  if (p[0] === 'reviews') return shell(viewReviews);
   if (p[0] === 'instellingen') return shell(viewSettings);
   if (p[0] === 'hulp') return shell(viewHelp);
   return shell(viewDashboard);
@@ -232,7 +241,7 @@ function route() {
 
 // ── Overzicht ──────────────────────────────────────────
 async function viewDashboard(v) {
-  const unread = await unreadCount();
+  const [unread, pending] = await Promise.all([unreadCount(), pendingReviews()]);
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Goedemiddag' : 'Goedenavond';
   v.insertAdjacentHTML('beforeend', `
@@ -241,6 +250,7 @@ async function viewDashboard(v) {
     <a class="tile primary" href="#/nieuws/nieuw"><span class="em">✍️</span><strong>Nieuw verhaal schrijven</strong><span>Plaats een blog of nieuwsbericht</span></a>
     <a class="tile" href="#/nieuws"><span class="em">📝</span><strong>Mijn verhalen</strong><span>Bewerken, delen of verwijderen</span></a>
     <a class="tile" href="#/berichten"><span class="em">💌</span><strong>Berichten ${unread ? `<span class="badge">${unread} nieuw</span>` : ''}</strong><span>Wat mensen via het contactformulier stuurden</span></a>
+    <a class="tile" href="#/reviews"><span class="em">⭐</span><strong>Reviews ${pending ? `<span class="badge">${pending} te beoordelen</span>` : ''}</strong><span>Goedkeuren, verbergen of verwijderen</span></a>
     <a class="tile" href="#/pagina/home"><span class="em">🏠</span><strong>Homepagina aanpassen</strong><span>Teksten en foto bovenaan</span></a>
     <a class="tile" href="#/pagina/contact"><span class="em">📞</span><strong>Contactgegevens</strong><span>Telefoon, WhatsApp, adres, socials</span></a>
     <a class="tile" href="#/pagina/aanbod"><span class="em">🌸</span><strong>Aanbod & prijzen</strong><span>Wat je aanbiedt, met uitleg per onderdeel</span></a>
@@ -762,6 +772,12 @@ const SCHEMAS = {
       { title: '✉️ Pagina & formulier', fields: [['title', 'Titel', 'text'], ['intro', 'Introductie', 'textarea'], ['formIntro', 'Tekst boven het formulier', 'textarea'], ['thankYou', 'Bedankt-tekst na versturen', 'textarea']] },
     ],
   },
+  reviews: {
+    label: 'Ervaringen', key: 'reviews', view: '/reviews', seo: 'reviews', panels: [
+      { title: '⭐ Ervaringen', hint: 'De reviews zelf keur je goed bij <a href="#/reviews">Reviews</a>.', fields: [['title', 'Titel', 'text'], ['intro', 'Introductie', 'textarea'], ['empty', 'Tekst als er nog geen reviews zijn', 'textarea'], ['homeTitle', 'Kop boven de reviews op de homepagina', 'text']] },
+      { title: '✍️ Formulier', fields: [['formTitle', 'Kop boven het formulier', 'text'], ['formIntro', 'Tekst boven het formulier', 'textarea'], ['thankYou', 'Bedankt-tekst na versturen', 'textarea']] },
+    ],
+  },
   privacy: {
     label: 'Privacy', key: 'privacy', view: '/privacy', seo: 'privacy', panels: [
       { title: '🔒 Privacyverklaring', fields: [['title', 'Titel', 'text'], ['content', 'Tekst', 'rich']] },
@@ -1048,6 +1064,55 @@ async function viewMessages(v) {
   v.append(list);
 }
 
+// ── Reviews ────────────────────────────────────────────
+async function viewReviews(v) {
+  v.insertAdjacentHTML('beforeend', `<div class="head"><div><h1>Reviews</h1><p>Nieuwe reviews komen pas op je website als jij ze goedkeurt.</p></div><div class="btns"><a class="btn ghost" href="#/pagina/reviews">Teksten aanpassen</a><a class="btn ghost" href="/reviews">Bekijk pagina</a></div></div>`);
+  if (DEMO) { v.insertAdjacentHTML('beforeend', '<div class="panel empty">In demo-modus zijn er geen reviews.</div>'); return; }
+  let all = [];
+  try { all = await getAllReviews(); }
+  catch (e) {
+    const missing = /reviews|relation|schema cache/i.test(e?.message || '');
+    v.insertAdjacentHTML('beforeend', `<div class="err">${missing ? 'De reviews-tabel bestaat nog niet in de database. Plak het bestand <code>supabase/reviews.sql</code> in Supabase → SQL Editor en klik op Run.' : esc(errText(e))}</div>`);
+    return;
+  }
+  const groups = [
+    ['pending', '🕊️ Te beoordelen', 'Nog niet zichtbaar op je website.'],
+    ['approved', '✅ Op de website', 'Deze reviews ziet iedereen.'],
+    ['hidden', '🙈 Verborgen', 'Niet zichtbaar, maar nog wel bewaard.'],
+  ];
+  if (!all.length) { v.insertAdjacentHTML('beforeend', '<div class="panel empty">Nog geen reviews. Ze verschijnen hier zodra iemand het formulier op <strong>/reviews</strong> invult.</div>'); return; }
+  for (const [status, title, hint] of groups) {
+    const items = all.filter((r) => r.status === status);
+    if (!items.length && status !== 'pending') continue;
+    const sec = h(`<div class="panel"><h2>${title} <span class="pill ${status === 'pending' ? 'draft' : status === 'approved' ? 'pub' : 'plan'}">${items.length}</span></h2><p class="hint">${hint}</p><div class="list"></div></div>`);
+    const list = $('.list', sec);
+    if (!items.length) list.innerHTML = '<p class="hint" style="margin:0">Alles is beoordeeld 🤍</p>';
+    for (const r of items) {
+      const el = h(`<div class="msg ${status === 'pending' ? 'unread' : ''}">
+        <div class="top"><strong>${esc(r.name)}${r.place ? `, ${esc(r.place)}` : ''}</strong><small>${new Date(r.created_at).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}</small>
+          ${r.rating ? `<span class="rv-stars" aria-label="${r.rating} van 5 sterren">${'★'.repeat(r.rating)}<span>${'★'.repeat(5 - r.rating)}</span></span>` : ''}
+          ${r.service ? `<span class="pill plan">${esc(r.service)}</span>` : ''}</div>
+        <p>${esc(r.message)}</p>
+        <div class="btns">
+          ${status !== 'approved' ? '<button type="button" class="btn sm" data-s="approved">✓ Goedkeuren</button>' : ''}
+          ${status !== 'hidden' ? `<button type="button" class="btn sm ghost" data-s="hidden">${status === 'approved' ? 'Van de website halen' : 'Verbergen'}</button>` : ''}
+          <button type="button" class="btn sm danger" data-del>Verwijderen</button>
+        </div></div>`);
+      $$('[data-s]', el).forEach((b) => b.addEventListener('click', () => busy(b, async () => {
+        await updateReview(r.id, { status: b.dataset.s });
+        toast(b.dataset.s === 'approved' ? 'Goedgekeurd: staat nu op je website ✓' : 'Verborgen');
+        route();
+      })));
+      $('[data-del]', el).addEventListener('click', (e) => busy(e.currentTarget, async () => {
+        if (!confirm(`De review van ${r.name} definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
+        await deleteReview(r.id); toast('Verwijderd'); route();
+      }));
+      list.append(el);
+    }
+    v.append(sec);
+  }
+}
+
 // ── Instellingen ───────────────────────────────────────
 async function viewSettings(v) {
   const site = structuredClone(settings.site);
@@ -1122,7 +1187,7 @@ async function viewHelp(v) {
       <li>Ben je ingelogd en kijk je op je website? Dan zie je onderaan een <strong>werkbalk</strong>: <strong>+ Nieuw verhaal</strong>, <strong>Bewerk deze pagina</strong> (of <em>Bewerk dit verhaal</em>), 🎨 kleuren en ⚙ volledig beheer.</li>
       <li>Die knoppen openen een paneel óp je website. Na <strong>Opslaan & bekijken</strong> sluit het paneel en zie je meteen het resultaat.</li>
       <li>Inloggen kan ook direct vanaf je website: klik helemaal onderaan op <strong>Inloggen</strong>.</li>
-      <li>Via <strong>Pagina’s</strong> pas je teksten en foto’s aan van Home, Over mij, Aanbod, Contact en Privacy.</li>
+      <li>Via <strong>Pagina’s</strong> pas je teksten en foto’s aan van Home, Over mij, Aanbod, Ervaringen, Contact en Privacy.</li>
       <li>Je telefoonnummer en WhatsApp pas je aan bij <strong>Pagina’s → Contact</strong>. Die worden overal op de site gebruikt.</li>
     </ul>
     <h2>📖 Uitleg bij je aanbod</h2>
@@ -1142,6 +1207,13 @@ async function viewHelp(v) {
       <li>Laat je de velden leeg, dan gebruikt de site automatisch je titel en samenvatting. Dat is prima.</li>
       <li>Gebruik woorden waar mensen op zoeken, zoals “Reiki Utrecht” of “intuïtieve coaching”.</li>
       <li>Geef elke foto een omschrijving. Google leest die ook.</li>
+    </ul>
+    <h2>⭐ Reviews</h2>
+    <ul>
+      <li>Bezoekers kunnen op <strong>/reviews</strong> (menu: <em>Ervaringen</em>) een review achterlaten.</li>
+      <li>Een nieuwe review komt <strong>niet</strong> meteen online. Je ziet hem bij <strong>Reviews</strong>, met een getal erbij.</li>
+      <li>Klik op <strong>Goedkeuren</strong> om hem op je website te zetten. Met <strong>Verbergen</strong> haal je hem weg maar blijft hij bewaard; <strong>Verwijderen</strong> is definitief.</li>
+      <li>De drie nieuwste goedgekeurde reviews staan ook op je homepagina.</li>
     </ul>
     <h2>💌 Berichten</h2>
     <p>Als iemand het contactformulier invult, zie je dat bij <strong>Berichten</strong>. Met één klik reageer je via WhatsApp, bel je of stuur je een mail.</p>

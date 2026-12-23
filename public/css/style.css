@@ -375,3 +375,20 @@ html.editor-open, html.editor-open body { overflow: hidden; }
 .tag-more { margin-top: 14px; text-align: center; }
 .tag-more summary { cursor: pointer; font-weight: 700; color: var(--primary); display: inline-block; padding: 8px 12px; }
 .tag-more .tag-cloud { margin-top: 10px; }
+
+/* Ervaringen / reviews */
+.reviews { columns: 3 300px; column-gap: 20px; }
+.review { break-inside: avoid; margin: 0 0 20px; background: var(--surface); border-radius: var(--radius); padding: 26px 26px 22px; box-shadow: var(--shadow); border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent); }
+.review blockquote { margin: 10px 0 16px; font: italic 500 1.2rem/1.5 var(--serif); color: var(--text); }
+.review blockquote p { margin: 0 0 .6em; } .review blockquote p:last-child { margin: 0; }
+.review figcaption { font-size: .95rem; color: var(--primary); }
+.review figcaption span { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.stars { color: var(--accent); letter-spacing: 2px; font-size: 1.05rem; }
+.stars .off { opacity: .25; }
+.review-avg { font-weight: 700; color: var(--primary); }
+.star-input { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
+.star-input input { position: absolute; opacity: 0; pointer-events: none; }
+.star-input label { font-size: 2.2rem; line-height: 1; cursor: pointer; color: color-mix(in srgb, var(--text) 18%, transparent); padding: 2px; margin: 0; transition: color .15s; }
+.star-input label:hover, .star-input label:hover ~ label, .star-input input:checked ~ label { color: var(--accent); }
+.star-input input:focus-visible + label { outline: 2px solid var(--primary); border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

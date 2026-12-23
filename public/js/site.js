@@ -9,6 +9,7 @@ const NAV = [
   { key: 'over', href: '/over-mij', label: 'Over mij' },
   { key: 'aanbod', href: '/aanbod', label: 'Aanbod' },
   { key: 'nieuws', href: '/nieuws', label: 'Blog' },
+  { key: 'reviews', href: '/reviews', label: 'Ervaringen' },
   { key: 'contact', href: '/contact', label: 'Contact' },
 ];
 
@@ -297,4 +298,20 @@ export function serviceCard(it, { heading = 'h3', showPrice = false } = {}) {
     ${showPrice ? priceList(it) : ''}
     ${link ? '<span class="more" aria-hidden="true">Lees meer →</span>' : ''}
   </article>`;
+}
+
+// Sterren (alleen tonen als er een score is)
+export function stars(n) {
+  n = Math.round(Number(n) || 0);
+  if (!n) return '';
+  return `<span class="stars" role="img" aria-label="${n} van 5 sterren">${'★'.repeat(n)}<span class="off">${'★'.repeat(5 - n)}</span></span>`;
+}
+
+export function reviewCard(r) {
+  const d = new Date(r.created_at).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+  return `<figure class="review reveal">
+    ${stars(r.rating)}
+    <blockquote>${esc(r.message).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>').replace(/^/, '<p>') + '</p>'}</blockquote>
+    <figcaption><strong>${esc(r.name)}</strong>${r.place ? `, ${esc(r.place)}` : ''}<span>${r.service ? `${esc(r.service)} · ` : ''}${d}</span></figcaption>
+  </figure>`;
 }

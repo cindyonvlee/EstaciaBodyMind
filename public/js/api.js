@@ -158,6 +158,39 @@ export async function deleteMessage(id) {
   if (error) throw error;
 }
 
+// ── Reviews ────────────────────────────────────────────
+export async function getReviews({ limit = 100 } = {}) {
+  if (!isConfigured()) return [];
+  try { return await rest(`reviews?select=id,name,place,service,rating,message,created_at&status=eq.approved&order=created_at.desc&limit=${limit}`); }
+  catch (e) { console.warn(e); return []; }
+}
+// Insturen zonder de Supabase-bibliotheek (sneller voor bezoekers). Status is altijd 'pending'.
+export async function sendReview(r) {
+  if (!isConfigured()) throw new Error('Database niet ingesteld');
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/reviews`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ ...r, status: 'pending' }),
+  });
+  if (!res.ok) throw new Error(`Supabase ${res.status}`);
+}
+export async function getAllReviews() {
+  const c = await db();
+  const { data, error } = await c.from('reviews').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) throw error;
+  return data;
+}
+export async function updateReview(id, patch) {
+  const c = await db();
+  const { error } = await c.from('reviews').update(patch).eq('id', id);
+  if (error) throw error;
+}
+export async function deleteReview(id) {
+  const c = await db();
+  const { error } = await c.from('reviews').delete().eq('id', id);
+  if (error) throw error;
+}
+
 // ── Auth ───────────────────────────────────────────────
 export async function getSession() {
   const c = await db();

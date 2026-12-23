@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS } from '../../public/js/defaults.js';
 import { themeCss } from '../../public/js/themes.js';
 import { findService, hasPage } from '../../public/js/services.js';
 
-const PAGE_KEYS = { '/': 'home', '/over-mij': 'over', '/aanbod': 'aanbod', '/nieuws': 'nieuws', '/contact': 'contact', '/privacy': 'privacy' };
+const PAGE_KEYS = { '/': 'home', '/over-mij': 'over', '/aanbod': 'aanbod', '/nieuws': 'nieuws', '/contact': 'contact', '/reviews': 'reviews', '/privacy': 'privacy' };
 
 const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

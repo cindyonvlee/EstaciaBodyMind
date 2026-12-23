@@ -62,3 +62,12 @@ Onderaan elk verhaal en elke pagina zie je hoe die in Google verschijnt.
 
 ## Berichten
 Als iemand het contactformulier invult, zie je dat bij **Berichten**. Met één klik reageer je via WhatsApp, bel je of stuur je een mail.
+
+## Reviews (Ervaringen)
+
+- Bezoekers laten op `/reviews` (menu: Ervaringen) een review achter: naam, woonplaats, sterren, waarvoor ze kwamen en hun ervaring.
+- Nieuwe reviews staan eerst op **Te beoordelen** en zijn nog niet zichtbaar. Je ziet ze in het beheer bij **Reviews** (met een getal in het menu).
+- **Goedkeuren** zet hem online, **Verbergen** haalt hem weg maar bewaart hem, **Verwijderen** is definitief.
+- De drie nieuwste goedgekeurde reviews staan ook op de homepagina.
+- Teksten van de pagina pas je aan bij Pagina's → Ervaringen.
+- Eenmalig nodig: plak `supabase/reviews.sql` in Supabase → SQL Editor → Run.

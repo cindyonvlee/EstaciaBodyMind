@@ -72,6 +72,15 @@ export const DEFAULT_SETTINGS = {
     formIntro: 'Laat een bericht achter, dan neem ik contact met je op.',
     thankYou: 'Dankjewel voor je bericht! Ik neem zo snel mogelijk contact met je op. Liefs, Cindy 🤍',
   },
+  reviews: {
+    title: 'Ervaringen',
+    intro: 'Wat anderen vertellen over hun sessies bij Estacia.',
+    formTitle: 'Deel jouw ervaring',
+    formIntro: 'Ben je bij mij geweest? Ik vind het fijn als je je ervaring wilt delen. Je review verschijnt nadat ik hem heb gelezen.',
+    thankYou: 'Dankjewel voor het delen van je ervaring! Zodra ik hem heb gelezen, komt hij op de website. Liefs, Cindy 🤍',
+    empty: 'Er staan nog geen ervaringen. Wil jij de eerste zijn?',
+    homeTitle: 'Ervaringen',
+  },
   privacy: {
     title: 'Privacy',
     content: '<p>Estacia Body & Mind Reset gaat zorgvuldig om met je persoonsgegevens.</p><h2>Welke gegevens</h2><p>Als je het contactformulier invult, bewaar ik je naam, e-mailadres, telefoonnummer en je bericht. Deze gegevens gebruik ik alleen om contact met je op te nemen.</p><h2>Bewaartermijn</h2><p>Berichten worden niet langer bewaard dan nodig. Je kunt altijd vragen om je gegevens in te zien of te laten verwijderen.</p><h2>Cookies</h2><p>Deze website gebruikt geen tracking- of advertentiecookies.</p>',
@@ -85,6 +94,7 @@ export const DEFAULT_SETTINGS = {
       aanbod: { title: 'Aanbod – Coaching, Reiki & energiewerk | Estacia', description: 'Intuïtieve coaching, loslaten van blokkades, Reiki en energie behouden. Ontdek wat bij jou past.' },
       nieuws: { title: 'Blog & nieuws – Estacia Body & Mind Reset', description: 'Persoonlijke verhalen en inzichten van Cindy over loslaten, dankbaarheid en thuiskomen bij jezelf.' },
       contact: { title: 'Contact – Estacia Body & Mind Reset', description: 'Maak een afspraak of plan een kennismaking. Bel, app of stuur een bericht.' },
+      reviews: { title: 'Ervaringen & reviews – Estacia Body & Mind Reset', description: 'Lees wat anderen ervaren bij intuïtieve coaching en Reiki bij Estacia, of deel je eigen ervaring.' },
       privacy: { title: 'Privacy – Estacia Body & Mind Reset', description: 'Hoe Estacia omgaat met jouw persoonsgegevens.' },
     },
   },

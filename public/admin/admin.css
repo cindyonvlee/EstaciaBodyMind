@@ -212,3 +212,8 @@ details.panel summary { cursor: pointer; font-weight: 800; }
 .price-row input:focus { outline: 2px solid var(--gold); border-color: transparent; }
 .price-row .btn { min-height: 44px; width: 44px; padding: 0; font-size: 1.2rem; }
 @media (max-width: 560px) { .price-row { grid-template-columns: 1fr 96px auto; } }
+
+/* Reviews */
+.rv-stars { color: var(--gold); letter-spacing: 1px; }
+.rv-stars span { opacity: .25; }
+.head .btns { display: flex; gap: 8px; flex-wrap: wrap; }
